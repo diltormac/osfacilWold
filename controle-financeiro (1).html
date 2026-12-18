@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Financeiro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .app-container {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 800px;
+            padding: 24px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 25px;
+            border: 1px solid #e9ecef;
+            width: 100%;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.4fr 1fr 1.3fr auto;
+            gap: 12px;
+            align-items: end;
+            width: 100%;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            min-width: 0; /* Impede que o grid estoure a largura */
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            color: #555;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            padding: 10px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            outline: none;
+            background: #fff;
+            color: #333;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+
+        .btn-add {
+            padding: 10px 22px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            height: 42px;
+            white-space: nowrap;
+            width: 100%;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-add:active {
+            transform: translateY(0);
+        }
+
+        .summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .summary h2 {
+            font-size: 1.2rem;
+            color: #333;
+        }
+
+        .total-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+            width: 100%;
+            text-align: center;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .filter-group label {
+            font-size: 0.85rem;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .filter-group select {
+            padding: 8px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.3s;
+            max-width: 100%;
+            background: #fff;
+        }
+
+        .filter-group select:focus {
+            border-color: #667eea;
+        }
+
+        .expense-list {
+            list-style: none;
+            max-height: 350px;
+            overflow-y: auto;
+            padding-right: 5px;
+            width: 100%;
+        }
+
+        .expense-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .expense-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .expense-list::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            background: #fff;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: slideIn 0.3s ease-out;
+            width: 100%;
+            gap: 8px;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .expense-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .expense-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .expense-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 1rem;
+            word-break: break-word;
+        }
+
+        .expense-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .expense-date {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .expense-due {
+            font-size: 0.8rem;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .expense-due.vencida { color: #e74c3c; }
+
+        .data-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .btn-secondary {
+            padding: 8px 12px;
+            background: #fff;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-secondary:hover { background: #667eea; color: #fff; }
+
+        .expense-type {
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            display: inline-block;
+            width: fit-content;
+            font-weight: 600;
+        }
+
+        .type-alimentacao { background: #ffe0b2; color: #e65100; }
+        .type-transporte { background: #bbdefb; color: #0d47a1; }
+        .type-moradia { background: #c8e6c9; color: #1b5e20; }
+        .type-saude { background: #f8bbd0; color: #880e4f; }
+        .type-lazer { background: #e1bee7; color: #4a148c; }
+        .type-educacao { background: #b2ebf2; color: #006064; }
+        .type-cartao { background: #fff9c4; color: #8d6e00; }
+        .type-outros { background: #d7ccc8; color: #3e2723; }
+
+        .expense-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .expense-value {
+            font-weight: 700;
+            color: #e74c3c;
+            font-size: 1.05rem;
+            white-space: nowrap;
+        }
+
+        .btn-delete {
+            background: #ffebee;
+            color: #e74c3c;
+            border: none;
+            border-radius: 8px;
+            width: 34px;
+            height: 34px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .btn-delete:hover {
+            background: #e74c3c;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 30px 10px;
+            font-style: italic;
+        }
+
+        .empty-state .emoji {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        /* Ajustes específicos para telas menores (celular) */
+        @media (max-width: 640px) {
+            body {
+                align-items: flex-start;
+                padding: 12px;
+            }
+
+            .app-container {
+                padding: 18px;
+                border-radius: 16px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .form-group input,
+            .form-group select {
+                font-size: 16px; /* Evita zoom automático no iOS/Android */
+            }
+
+            .btn-add {
+                width: 100%;
+                height: 44px;
+            }
+
+            .summary {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .total-box {
+                width: 100%;
+                text-align: center;
+            }
+
+            .filter-group {
+                justify-content: space-between;
+            }
+
+            .filter-group select {
+                flex: 1;
+            }
+
+            .data-actions {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .btn-secondary { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h1>💰 Controle Financeiro</h1>
+    <p class="subtitle">Gerencie suas despesas de forma simples e rápida</p>
+
+    <!-- Formulário de Adição -->
+    <div class="form-section">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="expenseName">Descrição da Despesa</label>
+                <input type="text" id="expenseName" placeholder="Ex: Almoço no restaurante" maxlength="50">
+            </div>
+            <div class="form-group">
+                <label for="expenseType">Tipo de Despesa</label>
+                <select id="expenseType">
+                    <option value="Alimentação">🍽 Alimentação</option>
+                    <option value="Transporte">🚗 Transporte</option>
+                    <option value="Moradia">🏠 Moradia</option>
+                    <option value="Saúde">💊 Saúde</option>
+                    <option value="Lazer">🎮 Lazer</option>
+                    <option value="Educação">📚 Educação</option>
+                    <option value="Cartão">💳 Cartão</option>
+                    <option value="Outros">📦 Outros</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="expenseValue">Valor (R$)</label>
+                <input type="number" id="expenseValue" placeholder="0,00" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+                <label for="expenseDue">Vencimento</label>
+                <input type="date" id="expenseDue">
+            </div>
+            <button class="btn-add" onclick="addExpense()">➕ Adicionar</button>
+        </div>
+    </div>
+
+    <!-- Resumo e Filtro -->
+    <div class="summary">
+        <h2>📋 Minhas Despesas</h2>
+        <div class="total-box" id="totalBox">Total: R$ 0,00</div>
+    </div>
+
+    <div class="filter-group">
+        <label for="filterType">Filtrar por tipo:</label>
+        <select id="filterType" onchange="renderExpenses()">
+            <option value="Todos">Todos</option>
+            <option value="Alimentação">Alimentação</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Moradia">Moradia</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Lazer">Lazer</option>
+            <option value="Educação">Educação</option>
+            <option value="Cartão">Cartão</option>
+            <option value="Outros">Outros</option>
+        </select>
+        <div class="data-actions">
+            <button class="btn-secondary" onclick="exportJson()">⬇ Exportar JSON</button>
+            <button class="btn-secondary" onclick="document.getElementById('importFile').click()">⬆ Importar JSON</button>
+            <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importJson(event)">
+        </div>
+    </div>
+
+    <!-- Lista de Despesas -->
+    <ul class="expense-list" id="expenseList"></ul>
+</div>
+
+<script>
+    let expenses = [];
+
+    function loadExpenses() {
+        const stored = localStorage.getItem('expenses');
+        if (stored) {
+            try {
+                expenses = JSON.parse(stored);
+            } catch (e) {
+                expenses = [];
+            }
+        }
+        renderExpenses();
+    }
+
+    function saveExpenses() {
+        localStorage.setItem('expenses', JSON.stringify(expenses));
+    }
+
+    function addExpense() {
+        const nameInput = document.getElementById('expenseName');
+        const typeInput = document.getElementById('expenseType');
+        const valueInput = document.getElementById('expenseValue');
+        const dueInput = document.getElementById('expenseDue');
+
+        const name = nameInput.value.trim();
+        const type = typeInput.value;
+        const value = parseFloat(valueInput.value.replace(',', '.'));
+
+        if (!name) {
+            alert('⚠ Por favor, informe a descrição da despesa.');
+            nameInput.focus();
+            return;
+        }
+
+        if (isNaN(value) || value <= 0) {
+            alert('⚠ Por favor, informe um valor válido maior que zero.');
+            valueInput.focus();
+            return;
+        }
+
+        const expense = {
+            id: Date.now(),
+            name: name,
+            type: type,
+            value: value,
+            date: new Date().toLocaleDateString('pt-BR'),
+            dueDate: dueInput.value || ''
+        };
+
+        expenses.push(expense);
+        saveExpenses();
+        renderExpenses();
+
+        nameInput.value = '';
+        valueInput.value = '';
+        dueInput.value = '';
+        nameInput.focus();
+    }
+
+    function removeExpense(id) {
+        if (confirm('🗑 Deseja realmente excluir esta despesa?')) {
+            expenses = expenses.filter(exp => exp.id !== id);
+            saveExpenses();
+            renderExpenses();
+        }
+    }
+
+    function formatCurrency(value) {
+        return value.toLocaleString('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+        });
+    }
+
+    function getTypeClass(type) {
+        const map = {
+            'Alimentação': 'type-alimentacao',
+            'Transporte': 'type-transporte',
+            'Moradia': 'type-moradia',
+            'Saúde': 'type-saude',
+            'Lazer': 'type-lazer',
+            'Educação': 'type-educacao',
+            'Cartão': 'type-cartao',
+            'Outros': 'type-outros'
+        };
+        return map[type] || 'type-outros';
+    }
+
+    function renderExpenses() {
+        const list = document.getElementById('expenseList');
+        const totalBox = document.getElementById('totalBox');
+        const filter = document.getElementById('filterType').value;
+
+        const filtered = filter === 'Todos'
+            ? expenses
+            : expenses.filter(exp => exp.type === filter);
+
+        const total = filtered.reduce((sum, exp) => sum + exp.value, 0);
+        totalBox.textContent = `Total: ${formatCurrency(total)}`;
+
+        list.innerHTML = '';
+
+        if (filtered.length === 0) {
+            list.innerHTML = `
+                <li class="empty-state">
+                    <span class="emoji">📭</span>
+                    ${filter === 'Todos' ? 'Nenhuma despesa cadastrada ainda.' : `Nenhuma despesa do tipo "${filter}".`}
+                </li>
+            `;
+            return;
+        }
+
+        const sorted = [...filtered].sort((a, b) => b.id - a.id);
+
+        sorted.forEach(exp => {
+            const li = document.createElement('li');
+            li.className = 'expense-item';
+            li.innerHTML = `
+                <div class="expense-info">
+                    <span class="expense-name">${escapeHtml(exp.name)}</span>
+                    <div class="expense-meta">
+                        <span class="expense-type ${getTypeClass(exp.type)}">${escapeHtml(exp.type)}</span>
+                        ${exp.dueDate ? `<span class="expense-due ${isOverdue(exp.dueDate) ? 'vencida' : ''}">⏰ Vence ${formatDate(exp.dueDate)}</span>` : ''}
+                        ${exp.date ? `<span class="expense-date">📅 Cadastro ${escapeHtml(exp.date)}</span>` : ''}
+                    </div>
+                </div>
+                <div class="expense-right">
+                    <span class="expense-value">${formatCurrency(exp.value)}</span>
+                    <button class="btn-delete" onclick="removeExpense(${exp.id})" title="Excluir">🗑</button>
+                </div>
+            `;
+            list.appendChild(li);
+        });
+    }
+
+    // Vencimento é guardado como AAAA-MM-DD (formato do campo de data)
+    function formatDate(iso) {
+        const [y, m, d] = String(iso).split('-');
+        return d && m && y ? `${d}/${m}/${y}` : escapeHtml(String(iso));
+    }
+
+    function isOverdue(iso) {
+        const today = new Date();
+        const hoje = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        return iso < hoje;
+    }
+
+    function exportJson() {
+        const blob = new Blob([JSON.stringify(expenses, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'despesas.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    function importJson(event) {
+        const file = event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            let data;
+            try {
+                data = JSON.parse(reader.result);
+            } catch (e) {
+                alert('⚠ O arquivo não é um JSON válido.');
+                return;
+            }
+            if (!Array.isArray(data)) {
+                alert('⚠ O arquivo precisa ter uma lista de despesas.');
+                return;
+            }
+            const valid = data.filter(x => x && typeof x.name === 'string' && typeof x.value === 'number');
+            const ids = new Set(expenses.map(x => x.id));
+            let added = 0;
+            valid.forEach((x, i) => {
+                const item = {
+                    id: typeof x.id === 'number' ? x.id : Date.now() + i,
+                    name: x.name,
+                    type: typeof x.type === 'string' ? x.type : 'Outros',
+                    value: x.value,
+                    date: typeof x.date === 'string' ? x.date : '',
+                    dueDate: typeof x.dueDate === 'string' ? x.dueDate : ''
+                };
+                if (!ids.has(item.id)) {
+                    expenses.push(item);
+                    ids.add(item.id);
+                    added++;
+                }
+            });
+            saveExpenses();
+            renderExpenses();
+            alert(`✅ ${added} despesa(s) importada(s). ${valid.length - added} já existia(m) e foi(ram) ignorada(s).`);
+        };
+        reader.readAsText(file);
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadExpenses();
+
+        document.getElementById('expenseValue').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addExpense();
+        });
+        document.getElementById('expenseName').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') document.getElementById('expenseType').focus();
+        });
+    });
+</script>
+
+</body>
+</html>

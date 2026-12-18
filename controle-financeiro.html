@@ -67,7 +67,7 @@
 
         .form-grid {
             display: grid;
-            grid-template-columns: 2fr 1.5fr 1fr auto;
+            grid-template-columns: 2fr 1.4fr 1fr 1.3fr auto;
             gap: 12px;
             align-items: end;
             width: 100%;
@@ -263,6 +263,34 @@
             color: #888;
         }
 
+        .expense-due {
+            font-size: 0.8rem;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .expense-due.vencida { color: #e74c3c; }
+
+        .data-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .btn-secondary {
+            padding: 8px 12px;
+            background: #fff;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-secondary:hover { background: #667eea; color: #fff; }
+
         .expense-type {
             font-size: 0.8rem;
             padding: 2px 8px;
@@ -378,6 +406,13 @@
             .filter-group select {
                 flex: 1;
             }
+
+            .data-actions {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .btn-secondary { flex: 1; }
         }
     </style>
 </head>
@@ -411,6 +446,10 @@
                 <label for="expenseValue">Valor (R$)</label>
                 <input type="number" id="expenseValue" placeholder="0,00" min="0" step="0.01">
             </div>
+            <div class="form-group">
+                <label for="expenseDue">Vencimento</label>
+                <input type="date" id="expenseDue">
+            </div>
             <button class="btn-add" onclick="addExpense()">➕ Adicionar</button>
         </div>
     </div>
@@ -434,6 +473,11 @@
             <option value="Cartão">Cartão</option>
             <option value="Outros">Outros</option>
         </select>
+        <div class="data-actions">
+            <button class="btn-secondary" onclick="exportJson()">⬇ Exportar JSON</button>
+            <button class="btn-secondary" onclick="document.getElementById('importFile').click()">⬆ Importar JSON</button>
+            <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importJson(event)">
+        </div>
     </div>
 
     <!-- Lista de Despesas -->
@@ -463,6 +507,7 @@
         const nameInput = document.getElementById('expenseName');
         const typeInput = document.getElementById('expenseType');
         const valueInput = document.getElementById('expenseValue');
+        const dueInput = document.getElementById('expenseDue');
 
         const name = nameInput.value.trim();
         const type = typeInput.value;
@@ -485,7 +530,8 @@
             name: name,
             type: type,
             value: value,
-            date: new Date().toLocaleDateString('pt-BR')
+            date: new Date().toLocaleDateString('pt-BR'),
+            dueDate: dueInput.value || ''
         };
 
         expenses.push(expense);
@@ -494,6 +540,7 @@
 
         nameInput.value = '';
         valueInput.value = '';
+        dueInput.value = '';
         nameInput.focus();
     }
 
@@ -560,7 +607,8 @@
                     <span class="expense-name">${escapeHtml(exp.name)}</span>
                     <div class="expense-meta">
                         <span class="expense-type ${getTypeClass(exp.type)}">${escapeHtml(exp.type)}</span>
-                        ${exp.date ? `<span class="expense-date">📅 ${escapeHtml(exp.date)}</span>` : ''}
+                        ${exp.dueDate ? `<span class="expense-due ${isOverdue(exp.dueDate) ? 'vencida' : ''}">⏰ Vence ${formatDate(exp.dueDate)}</span>` : ''}
+                        ${exp.date ? `<span class="expense-date">📅 Cadastro ${escapeHtml(exp.date)}</span>` : ''}
                     </div>
                 </div>
                 <div class="expense-right">
@@ -570,6 +618,71 @@
             `;
             list.appendChild(li);
         });
+    }
+
+    // Vencimento é guardado como AAAA-MM-DD (formato do campo de data)
+    function formatDate(iso) {
+        const [y, m, d] = String(iso).split('-');
+        return d && m && y ? `${d}/${m}/${y}` : escapeHtml(String(iso));
+    }
+
+    function isOverdue(iso) {
+        const today = new Date();
+        const hoje = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        return iso < hoje;
+    }
+
+    function exportJson() {
+        const blob = new Blob([JSON.stringify(expenses, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'despesas.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    function importJson(event) {
+        const file = event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            let data;
+            try {
+                data = JSON.parse(reader.result);
+            } catch (e) {
+                alert('⚠ O arquivo não é um JSON válido.');
+                return;
+            }
+            if (!Array.isArray(data)) {
+                alert('⚠ O arquivo precisa ter uma lista de despesas.');
+                return;
+            }
+            const valid = data.filter(x => x && typeof x.name === 'string' && typeof x.value === 'number');
+            const ids = new Set(expenses.map(x => x.id));
+            let added = 0;
+            valid.forEach((x, i) => {
+                const item = {
+                    id: typeof x.id === 'number' ? x.id : Date.now() + i,
+                    name: x.name,
+                    type: typeof x.type === 'string' ? x.type : 'Outros',
+                    value: x.value,
+                    date: typeof x.date === 'string' ? x.date : '',
+                    dueDate: typeof x.dueDate === 'string' ? x.dueDate : ''
+                };
+                if (!ids.has(item.id)) {
+                    expenses.push(item);
+                    ids.add(item.id);
+                    added++;
+                }
+            });
+            saveExpenses();
+            renderExpenses();
+            alert(`✅ ${added} despesa(s) importada(s). ${valid.length - added} já existia(m) e foi(ram) ignorada(s).`);
+        };
+        reader.readAsText(file);
     }
 
     function escapeHtml(text) {
