@@ -5,310 +5,115 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Controle Financeiro</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        html, body {
-            width: 100%;
-            overflow-x: hidden;
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html, body { width: 100%; overflow-x: hidden; }
         body {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 16px;
+            min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 16px;
         }
-
         .app-container {
-            background: #ffffff;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            width: 100%;
-            max-width: 800px;
-            padding: 24px;
-            animation: fadeIn 0.5s ease-in-out;
+            background: #fff; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.3);
+            width: 100%; max-width: 860px; padding: 24px; animation: fadeIn .5s ease-in-out;
         }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        h1 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 1.8rem;
-            line-height: 1.2;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #777;
-            margin-bottom: 25px;
-            font-size: 0.95rem;
-        }
-
-        .sync-status {
-            text-align: center;
-            color: #2e7d32;
-            font-size: 0.85rem;
-            margin: -15px 0 15px;
-        }
-
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        h1 { text-align: center; color: #333; margin-bottom: 10px; font-size: 1.8rem; line-height: 1.2; }
+        h2 { font-size: 1.15rem; color: #333; margin-bottom: 12px; }
+        .subtitle { text-align: center; color: #777; margin-bottom: 20px; font-size: .95rem; }
+        .sync-status { text-align: center; color: #2e7d32; font-size: .85rem; margin: -10px 0 15px; }
         .sync-status:empty { display: none; }
 
-        .form-section {
-            background: #f8f9fa;
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 25px;
-            border: 1px solid #e9ecef;
-            width: 100%;
-        }
+        .section { background: #f8f9fa; border-radius: 12px; padding: 16px; margin-bottom: 20px; border: 1px solid #e9ecef; }
+        .section.editing { border-color: #f0ad4e; background: #fff8e6; }
 
-        .form-grid {
-            display: grid;
-            grid-template-columns: 2fr 1.4fr 1fr 1.3fr auto;
-            gap: 12px;
-            align-items: end;
-            width: 100%;
+        /* Despesa / Receita */
+        .kind-toggle { display: flex; gap: 8px; margin-bottom: 12px; }
+        .kind-toggle button {
+            flex: 1; padding: 9px; border-radius: 8px; border: 2px solid #dee2e6; background: #fff;
+            font-weight: 600; cursor: pointer; color: #555; font-size: .95rem;
         }
+        .kind-toggle button.active.despesa { border-color: #e74c3c; color: #e74c3c; background: #ffebee; }
+        .kind-toggle button.active.receita { border-color: #2e7d32; color: #2e7d32; background: #e8f5e9; }
 
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-            min-width: 0; /* Impede que o grid estoure a largura */
+        .form-grid { display: grid; grid-template-columns: 2fr 1.4fr 1fr 1.3fr; gap: 12px; align-items: end; }
+        .form-group { display: flex; flex-direction: column; min-width: 0; }
+        .form-group label { font-size: .85rem; color: #555; margin-bottom: 6px; font-weight: 600; }
+        .form-group input, .form-group select, .toolbar input, .toolbar select {
+            width: 100%; min-width: 0; padding: 10px 12px; border: 2px solid #dee2e6; border-radius: 8px;
+            font-size: .95rem; outline: none; background: #fff; color: #333; transition: border-color .3s, box-shadow .3s;
         }
-
-        .form-group label {
-            font-size: 0.85rem;
-            color: #555;
-            margin-bottom: 6px;
-            font-weight: 600;
+        .form-group input:focus, .form-group select:focus, .toolbar input:focus, .toolbar select:focus {
+            border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,.15);
         }
-
-        .form-group input,
-        .form-group select {
-            width: 100%;
-            max-width: 100%;
-            min-width: 0;
-            padding: 10px 12px;
-            border: 2px solid #dee2e6;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            transition: border-color 0.3s, box-shadow 0.3s;
-            outline: none;
-            background: #fff;
-            color: #333;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
-        }
+        .form-extra { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 12px; }
+        .form-extra .form-group { width: 110px; }
+        .check { display: flex; align-items: center; gap: 6px; font-size: .9rem; color: #444; font-weight: 600; cursor: pointer; padding: 10px 0; }
+        .check input { width: 18px; height: 18px; accent-color: #667eea; }
+        [hidden] { display: none !important; }
+        .hint { font-size: .8rem; color: #888; flex-basis: 100%; }
+        .hint:empty { display: none; }
+        .form-buttons { display: flex; gap: 8px; margin-left: auto; }
 
         .btn-add {
-            padding: 10px 22px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            height: 42px;
-            white-space: nowrap;
-            width: 100%;
+            padding: 10px 22px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff;
+            border: none; border-radius: 8px; font-size: .95rem; font-weight: 600; cursor: pointer;
+            height: 42px; white-space: nowrap; transition: transform .2s, box-shadow .2s;
         }
-
-        .btn-add:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn-add:active {
-            transform: translateY(0);
-        }
-
-        .summary {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .summary h2 {
-            font-size: 1.2rem;
-            color: #333;
-        }
-
-        .total-box {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 10px;
-            font-weight: 700;
-            font-size: 1.1rem;
-            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
-            width: 100%;
-            text-align: center;
-        }
-
-        .filter-group {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            margin-bottom: 15px;
-            flex-wrap: wrap;
-            width: 100%;
-        }
-
-        .filter-group label {
-            font-size: 0.85rem;
-            color: #555;
-            font-weight: 600;
-        }
-
-        .filter-group select {
-            padding: 8px 12px;
-            border: 2px solid #dee2e6;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            outline: none;
-            cursor: pointer;
-            transition: border-color 0.3s;
-            max-width: 100%;
-            background: #fff;
-        }
-
-        .filter-group select:focus {
-            border-color: #667eea;
-        }
-
-        .expense-list {
-            list-style: none;
-            max-height: 350px;
-            overflow-y: auto;
-            padding-right: 5px;
-            width: 100%;
-        }
-
-        .expense-list::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        .expense-list::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 10px;
-        }
-
-        .expense-list::-webkit-scrollbar-thumb {
-            background: #c1c1c1;
-            border-radius: 10px;
-        }
-
-        .expense-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 14px 16px;
-            margin-bottom: 10px;
-            background: #fff;
-            border-radius: 10px;
-            border: 1px solid #e9ecef;
-            transition: transform 0.2s, box-shadow 0.2s;
-            animation: slideIn 0.3s ease-out;
-            width: 100%;
-            gap: 8px;
-        }
-
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(-20px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        .expense-item:hover {
-            transform: translateX(4px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        .expense-info {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            min-width: 0;
-            flex: 1;
-        }
-
-        .expense-name {
-            font-weight: 600;
-            color: #333;
-            font-size: 1rem;
-            word-break: break-word;
-        }
-
-        .expense-meta {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .expense-date {
-            font-size: 0.8rem;
-            color: #888;
-        }
-
-        .expense-due {
-            font-size: 0.8rem;
-            color: #555;
-            font-weight: 600;
-        }
-
-        .expense-due.vencida { color: #e74c3c; }
-
-        .data-actions {
-            display: flex;
-            gap: 8px;
-            margin-left: auto;
-        }
-
+        .btn-add:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(102,126,234,.4); }
         .btn-secondary {
-            padding: 8px 12px;
-            background: #fff;
-            color: #667eea;
-            border: 2px solid #667eea;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            white-space: nowrap;
+            padding: 8px 12px; background: #fff; color: #667eea; border: 2px solid #667eea; border-radius: 8px;
+            font-size: .85rem; font-weight: 600; cursor: pointer; white-space: nowrap;
         }
-
         .btn-secondary:hover { background: #667eea; color: #fff; }
+        .btn-cancel { height: 42px; }
 
-        .expense-type {
-            font-size: 0.8rem;
-            padding: 2px 8px;
-            border-radius: 12px;
-            display: inline-block;
-            width: fit-content;
-            font-weight: 600;
+        /* Resumo */
+        .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+        .kpi { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 10px; padding: 10px 12px; }
+        .kpi .label { font-size: .78rem; color: #666; font-weight: 600; }
+        .kpi .value { font-size: 1.1rem; font-weight: 700; color: #333; white-space: nowrap; }
+        .kpi.saldo { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; }
+        .kpi.saldo .label, .kpi.saldo .value { color: #fff; }
+        .pos { color: #2e7d32 !important; }
+        .neg { color: #e74c3c !important; }
+
+        /* Filtros */
+        .toolbar { display: grid; grid-template-columns: 1.2fr 1fr 1.6fr; gap: 10px; margin-bottom: 12px; }
+        .toolbar label { font-size: .8rem; color: #555; font-weight: 600; display: block; margin-bottom: 4px; }
+        .toolbar input, .toolbar select { padding: 8px 10px; font-size: .9rem; }
+        .data-actions { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 15px; flex-wrap: wrap; }
+
+        /* Gráfico por tipo */
+        .chart { display: flex; flex-direction: column; gap: 8px; }
+        .bar-row { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; font-size: .88rem; color: #333; }
+        .bar-row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bar-track { height: 14px; border-radius: 4px; }
+        .bar { height: 14px; background: #667eea; border-radius: 0 4px 4px 0; min-width: 2px; }
+        .bar-row:hover .bar { background: #4c5fd5; }
+        .bar-row .amount { font-weight: 600; white-space: nowrap; color: #333; }
+        .bar-row .pct { color: #777; font-weight: 400; margin-left: 4px; }
+        .chart-empty { color: #999; font-style: italic; font-size: .9rem; }
+
+        /* Lista */
+        .expense-list { list-style: none; max-height: 480px; overflow-y: auto; padding-right: 5px; }
+        .expense-list::-webkit-scrollbar { width: 8px; }
+        .expense-list::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .expense-list::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 10px; }
+        .expense-item {
+            display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; margin-bottom: 10px;
+            background: #fff; border-radius: 10px; border: 1px solid #e9ecef; border-left: 4px solid #e74c3c;
+            animation: slideIn .3s ease-out; gap: 8px;
         }
-
+        .expense-item.receita { border-left-color: #2e7d32; }
+        .expense-item.paid { background: #fafafa; }
+        .expense-item.paid .expense-name { text-decoration: line-through; color: #888; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+        .expense-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+        .expense-name { font-weight: 600; color: #333; font-size: 1rem; word-break: break-word; }
+        .expense-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .expense-date, .expense-due, .badge-info { font-size: .8rem; color: #777; }
+        .expense-due { color: #555; font-weight: 600; }
+        .expense-due.vencida { color: #e74c3c; }
+        .expense-type { font-size: .8rem; padding: 2px 8px; border-radius: 12px; display: inline-block; font-weight: 600; }
         .type-alimentacao { background: #ffe0b2; color: #e65100; }
         .type-transporte { background: #bbdefb; color: #0d47a1; }
         .type-moradia { background: #c8e6c9; color: #1b5e20; }
@@ -317,111 +122,40 @@
         .type-educacao { background: #b2ebf2; color: #006064; }
         .type-cartao { background: #fff9c4; color: #8d6e00; }
         .type-outros { background: #d7ccc8; color: #3e2723; }
-
-        .expense-right {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
+        .type-receita { background: #e8f5e9; color: #2e7d32; }
+        .badge-paid { font-size: .75rem; font-weight: 700; color: #2e7d32; }
+        .expense-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .expense-value { font-weight: 700; color: #e74c3c; font-size: 1.05rem; white-space: nowrap; margin-right: 4px; }
+        .receita .expense-value { color: #2e7d32; }
+        .btn-icon {
+            background: #f1f3f5; color: #555; border: none; border-radius: 8px; width: 34px; height: 34px;
+            font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            transition: background .2s, transform .2s;
         }
+        .btn-icon:hover { transform: scale(1.1); }
+        .btn-pay.on { background: #2e7d32; color: #fff; }
+        .btn-pay:hover { background: #c8e6c9; }
+        .btn-delete { background: #ffebee; color: #e74c3c; }
+        .btn-delete:hover { background: #e74c3c; color: #fff; }
+        .empty-state { text-align: center; color: #999; padding: 30px 10px; font-style: italic; }
+        .empty-state .emoji { font-size: 2.5rem; display: block; margin-bottom: 10px; }
 
-        .expense-value {
-            font-weight: 700;
-            color: #e74c3c;
-            font-size: 1.05rem;
-            white-space: nowrap;
+        @media (max-width: 720px) {
+            .kpis { grid-template-columns: repeat(2, 1fr); }
+            .kpi.saldo { grid-column: span 2; }
         }
-
-        .btn-delete {
-            background: #ffebee;
-            color: #e74c3c;
-            border: none;
-            border-radius: 8px;
-            width: 34px;
-            height: 34px;
-            font-size: 1.1rem;
-            cursor: pointer;
-            transition: background 0.2s, transform 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .btn-delete:hover {
-            background: #e74c3c;
-            color: white;
-            transform: scale(1.1);
-        }
-
-        .empty-state {
-            text-align: center;
-            color: #999;
-            padding: 30px 10px;
-            font-style: italic;
-        }
-
-        .empty-state .emoji {
-            font-size: 2.5rem;
-            display: block;
-            margin-bottom: 10px;
-        }
-
-        /* Ajustes específicos para telas menores (celular) */
         @media (max-width: 640px) {
-            body {
-                align-items: flex-start;
-                padding: 12px;
-            }
-
-            .app-container {
-                padding: 18px;
-                border-radius: 16px;
-            }
-
-            h1 {
-                font-size: 1.5rem;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-                gap: 10px;
-            }
-
-            .form-group input,
-            .form-group select {
-                font-size: 16px; /* Evita zoom automático no iOS/Android */
-            }
-
-            .btn-add {
-                width: 100%;
-                height: 44px;
-            }
-
-            .summary {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .total-box {
-                width: 100%;
-                text-align: center;
-            }
-
-            .filter-group {
-                justify-content: space-between;
-            }
-
-            .filter-group select {
-                flex: 1;
-            }
-
-            .data-actions {
-                width: 100%;
-                margin-left: 0;
-            }
-
-            .btn-secondary { flex: 1; }
+            body { padding: 12px; }
+            .app-container { padding: 18px; border-radius: 16px; }
+            h1 { font-size: 1.5rem; }
+            .form-grid, .toolbar { grid-template-columns: 1fr; gap: 10px; }
+            .form-group input, .form-group select, .toolbar input, .toolbar select { font-size: 16px; }
+            .form-buttons { width: 100%; margin-left: 0; }
+            .form-buttons button { flex: 1; }
+            .data-actions button { flex: 1; }
+            .bar-row { grid-template-columns: 90px 1fr auto; }
+            .expense-item { flex-wrap: wrap; }
+            .expense-right { width: 100%; justify-content: flex-end; }
         }
     </style>
 </head>
@@ -429,86 +163,115 @@
 
 <div class="app-container">
     <h1>💰 Controle Financeiro</h1>
-    <p class="subtitle">Gerencie suas despesas de forma simples e rápida</p>
+    <p class="subtitle">Gerencie suas despesas e receitas de forma simples e rápida</p>
     <p class="sync-status" id="syncStatus"></p>
 
-    <!-- Formulário de Adição -->
-    <div class="form-section">
+    <!-- Formulário -->
+    <div class="section" id="formSection">
+        <div class="kind-toggle">
+            <button type="button" id="kindDespesa" class="despesa active" onclick="setKind('despesa')">➖ Despesa</button>
+            <button type="button" id="kindReceita" class="receita" onclick="setKind('receita')">➕ Receita</button>
+        </div>
         <div class="form-grid">
             <div class="form-group">
-                <label for="expenseName">Descrição da Despesa</label>
+                <label for="expenseName">Descrição</label>
                 <input type="text" id="expenseName" placeholder="Ex: Almoço no restaurante" maxlength="50">
             </div>
             <div class="form-group">
-                <label for="expenseType">Tipo de Despesa</label>
-                <select id="expenseType">
-                    <option value="Alimentação">🍽 Alimentação</option>
-                    <option value="Transporte">🚗 Transporte</option>
-                    <option value="Moradia">🏠 Moradia</option>
-                    <option value="Saúde">💊 Saúde</option>
-                    <option value="Lazer">🎮 Lazer</option>
-                    <option value="Educação">📚 Educação</option>
-                    <option value="Cartão">💳 Cartão</option>
-                    <option value="Outros">📦 Outros</option>
-                </select>
+                <label for="expenseType">Tipo</label>
+                <select id="expenseType"></select>
             </div>
             <div class="form-group">
-                <label for="expenseValue">Valor (R$)</label>
+                <label for="expenseValue" id="valueLabel">Valor (R$)</label>
                 <input type="number" id="expenseValue" placeholder="0,00" min="0" step="0.01">
             </div>
             <div class="form-group">
-                <label for="expenseDue">Vencimento</label>
+                <label for="expenseDue" id="dueLabel">Vencimento</label>
                 <input type="date" id="expenseDue">
             </div>
-            <button class="btn-add" onclick="addExpense()">➕ Adicionar</button>
+        </div>
+        <div class="form-extra">
+            <div class="form-group" id="installmentsGroup">
+                <label for="installments">Parcelas</label>
+                <input type="number" id="installments" min="1" max="60" value="1">
+            </div>
+            <label class="check" id="fixedGroup"><input type="checkbox" id="fixed"> 🔁 Fixa (repetir por 12 meses)</label>
+            <label class="check"><input type="checkbox" id="paidNow"> ✅ Já pago</label>
+            <div class="form-buttons">
+                <button class="btn-secondary btn-cancel" id="cancelEdit" onclick="cancelEdit()" hidden>Cancelar</button>
+                <button class="btn-add" id="submitBtn" onclick="submitForm()">➕ Adicionar</button>
+            </div>
+            <p class="hint" id="formHint"></p>
         </div>
     </div>
 
-    <!-- Resumo e Filtro -->
-    <div class="summary">
-        <h2>📋 Minhas Despesas</h2>
-        <div class="total-box" id="totalBox">Total: R$ 0,00</div>
-    </div>
-
-    <div class="filter-group">
-        <label for="filterType">Filtrar por tipo:</label>
-        <select id="filterType" onchange="renderExpenses()">
-            <option value="Todos">Todos</option>
-            <option value="Alimentação">Alimentação</option>
-            <option value="Transporte">Transporte</option>
-            <option value="Moradia">Moradia</option>
-            <option value="Saúde">Saúde</option>
-            <option value="Lazer">Lazer</option>
-            <option value="Educação">Educação</option>
-            <option value="Cartão">Cartão</option>
-            <option value="Outros">Outros</option>
-        </select>
-        <div class="data-actions">
-            <button class="btn-secondary" onclick="exportJson()">⬇ Exportar JSON</button>
-            <button class="btn-secondary" onclick="document.getElementById('importFile').click()">⬆ Importar JSON</button>
-            <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importJson(event)">
+    <!-- Filtros -->
+    <div class="toolbar">
+        <div>
+            <label for="filterMonth">Mês</label>
+            <select id="filterMonth" onchange="renderAll()"></select>
+        </div>
+        <div>
+            <label for="filterType">Tipo</label>
+            <select id="filterType" onchange="renderAll()"></select>
+        </div>
+        <div>
+            <label for="search">Buscar</label>
+            <input type="search" id="search" placeholder="🔍 Buscar pelo nome" oninput="renderAll()">
         </div>
     </div>
 
-    <!-- Lista de Despesas -->
+    <!-- Resumo -->
+    <div class="kpis">
+        <div class="kpi"><div class="label">Receitas</div><div class="value pos" id="kpiIncome">R$ 0,00</div></div>
+        <div class="kpi"><div class="label">Despesas</div><div class="value neg" id="kpiExpense">R$ 0,00</div></div>
+        <div class="kpi"><div class="label">Despesas pagas</div><div class="value" id="kpiPaid">R$ 0,00</div></div>
+        <div class="kpi"><div class="label">Em aberto</div><div class="value" id="kpiOpen">R$ 0,00</div></div>
+        <div class="kpi saldo"><div class="label">Saldo (receitas − despesas)</div><div class="value" id="kpiBalance">R$ 0,00</div></div>
+    </div>
+
+    <!-- Gráfico -->
+    <div class="section">
+        <h2>📊 Despesas por tipo</h2>
+        <div class="chart" id="chart"></div>
+    </div>
+
+    <h2>📋 Lançamentos</h2>
+    <div class="data-actions">
+        <button class="btn-secondary" onclick="exportJson()">⬇ Exportar JSON</button>
+        <button class="btn-secondary" onclick="document.getElementById('importFile').click()">⬆ Importar JSON</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importJson(event)">
+    </div>
     <ul class="expense-list" id="expenseList"></ul>
 </div>
 
 <script>
+    const EXPENSE_TYPES = [
+        ['Alimentação', '🍽'], ['Transporte', '🚗'], ['Moradia', '🏠'], ['Saúde', '💊'],
+        ['Lazer', '🎮'], ['Educação', '📚'], ['Cartão', '💳'], ['Outros', '📦']
+    ];
+    const INCOME_TYPES = [['Salário', '💼'], ['Extra', '✨'], ['Outros', '📦']];
+    const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+    // Cada lançamento: { id, kind: 'despesa'|'receita', name, type, value, date (cadastro dd/mm/aaaa),
+    //   dueDate (AAAA-MM-DD), paid, groupId, installment ('2/10'), fixed }
+    // Lançamentos antigos sem "kind" são despesas (compatível com o formato anterior).
     let expenses = [];
     // ids excluídos aqui, para o despesas.json do repositório não trazê-los de volta
     let deletedIds = new Set(JSON.parse(localStorage.getItem('expensesDeleted') || '[]'));
+    let kind = 'despesa';
+    let editingId = null;
+
+    const $ = id => document.getElementById(id);
+    const kindOf = e => e.kind === 'receita' ? 'receita' : 'despesa';
+    const pad = n => String(n).padStart(2, '0');
+    const toIso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const todayIso = () => toIso(new Date());
+    const round2 = n => Math.round(n * 100) / 100;
 
     function loadExpenses() {
-        const stored = localStorage.getItem('expenses');
-        if (stored) {
-            try {
-                expenses = JSON.parse(stored);
-            } catch (e) {
-                expenses = [];
-            }
-        }
-        renderExpenses();
+        try { expenses = JSON.parse(localStorage.getItem('expenses') || '[]'); } catch (e) { expenses = []; }
+        if (!Array.isArray(expenses)) expenses = [];
     }
 
     function saveExpenses() {
@@ -516,7 +279,323 @@
         localStorage.setItem('expensesDeleted', JSON.stringify([...deletedIds]));
     }
 
-    // Junta uma lista de despesas (do JSON) com as que já estão no app, sem duplicar
+    // Mês do lançamento (AAAA-MM): pelo vencimento, ou pela data de cadastro se não tiver vencimento
+    function monthKey(e) {
+        if (e.dueDate && /^\d{4}-\d{2}/.test(e.dueDate)) return e.dueDate.slice(0, 7);
+        const m = String(e.date || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+        return m ? `${m[3]}-${m[2]}` : '';
+    }
+    function monthLabel(key) {
+        const [y, m] = key.split('-');
+        return `${MONTHS[+m - 1]}/${y}`;
+    }
+    // Soma meses a uma data AAAA-MM-DD, segurando o dia no fim do mês (31/01 + 1 = 28/02)
+    function addMonths(iso, n) {
+        const [y, m, d] = iso.split('-').map(Number);
+        const target = new Date(y, m - 1 + n, 1);
+        const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+        target.setDate(Math.min(d, last));
+        return toIso(target);
+    }
+
+    /* ---------- Formulário ---------- */
+
+    function fillTypeSelect(select, list) {
+        select.innerHTML = list.map(([t, icon]) => `<option value="${t}">${icon} ${t}</option>`).join('');
+    }
+
+    function setKind(k) {
+        kind = k;
+        $('kindDespesa').classList.toggle('active', k === 'despesa');
+        $('kindReceita').classList.toggle('active', k === 'receita');
+        fillTypeSelect($('expenseType'), k === 'receita' ? INCOME_TYPES : EXPENSE_TYPES);
+        $('dueLabel').textContent = k === 'receita' ? 'Data de recebimento' : 'Vencimento';
+        $('expenseName').placeholder = k === 'receita' ? 'Ex: Salário de dezembro' : 'Ex: Almoço no restaurante';
+        $('installmentsGroup').hidden = k === 'receita' || editingId !== null;
+        $('fixedGroup').hidden = editingId !== null;
+        updateHint();
+    }
+
+    function updateHint() {
+        const n = parseInt($('installments').value) || 1;
+        const value = parseFloat($('expenseValue').value);
+        const parcelado = kind === 'despesa' && n > 1 && editingId === null;
+        let hint = '';
+        if (editingId !== null) {
+            const e = expenses.find(x => x.id === editingId);
+            hint = '✏ Editando este lançamento' + (e && e.groupId ? ' (as outras parcelas/meses não mudam)' : '') + '.';
+        } else if (parcelado) {
+            hint = `Valor total dividido em ${n}x` + (value > 0 ? ` de ${formatCurrency(Math.floor(value / n * 100) / 100)}` : '') +
+                ', uma por mês a partir do vencimento.';
+        } else if ($('fixed').checked) {
+            hint = 'Será lançada com o mesmo valor em 12 meses seguidos, a partir do vencimento.';
+        }
+        $('valueLabel').textContent = parcelado ? 'Valor total (R$)' : 'Valor (R$)';
+        $('formHint').textContent = hint;
+    }
+
+    function resetForm() {
+        editingId = null;
+        $('expenseName').value = '';
+        $('expenseValue').value = '';
+        $('expenseDue').value = '';
+        $('installments').value = 1;
+        $('fixed').checked = false;
+        $('paidNow').checked = false;
+        $('submitBtn').textContent = '➕ Adicionar';
+        $('cancelEdit').hidden = true;
+        $('formSection').classList.remove('editing');
+        setKind(kind);
+    }
+
+    function cancelEdit() { resetForm(); }
+
+    function startEdit(id) {
+        const e = expenses.find(x => x.id === id);
+        if (!e) return;
+        editingId = id;
+        setKind(kindOf(e));
+        if (![...$('expenseType').options].some(o => o.value === e.type)) {
+            $('expenseType').insertAdjacentHTML('beforeend', `<option value="${escapeHtml(e.type)}">${escapeHtml(e.type)}</option>`);
+        }
+        $('expenseType').value = e.type;
+        $('expenseName').value = e.name;
+        $('expenseValue').value = e.value;
+        $('expenseDue').value = e.dueDate || '';
+        $('paidNow').checked = !!e.paid;
+        $('submitBtn').textContent = '💾 Salvar';
+        $('cancelEdit').hidden = false;
+        $('formSection').classList.add('editing');
+        updateHint();
+        $('formSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('expenseName').focus();
+    }
+
+    function submitForm() {
+        const name = $('expenseName').value.trim();
+        const type = $('expenseType').value;
+        const value = parseFloat(String($('expenseValue').value).replace(',', '.'));
+        const due = $('expenseDue').value;
+        const paid = $('paidNow').checked;
+
+        if (!name) { alert('⚠ Por favor, informe a descrição.'); $('expenseName').focus(); return; }
+        if (isNaN(value) || value <= 0) { alert('⚠ Por favor, informe um valor válido maior que zero.'); $('expenseValue').focus(); return; }
+
+        if (editingId !== null) {
+            const e = expenses.find(x => x.id === editingId);
+            if (e) Object.assign(e, { kind, name, type, value: round2(value), dueDate: due, paid });
+            saveExpenses();
+            resetForm();
+            renderAll();
+            return;
+        }
+
+        const n = kind === 'despesa' ? Math.min(Math.max(parseInt($('installments').value) || 1, 1), 60) : 1;
+        const fixed = $('fixed').checked && n === 1;
+        const count = n > 1 ? n : (fixed ? 12 : 1);
+        const baseDue = due || todayIso();
+        const created = new Date().toLocaleDateString('pt-BR');
+        const groupId = count > 1 ? Date.now() : null;
+        let id = Date.now();
+        while (expenses.some(x => x.id >= id && x.id < id + count)) id += count;
+        const per = n > 1 ? Math.floor(value / n * 100) / 100 : round2(value);
+        const firstNew = [];
+
+        for (let i = 0; i < count; i++) {
+            const item = {
+                id: id++, kind, name, type,
+                // a última parcela leva os centavos que sobram da divisão
+                value: n > 1 && i === n - 1 ? round2(value - per * (n - 1)) : per,
+                date: created,
+                dueDate: count > 1 ? addMonths(baseDue, i) : due,
+                paid: i === 0 ? paid : false
+            };
+            if (groupId) item.groupId = groupId;
+            if (n > 1) item.installment = `${i + 1}/${n}`;
+            if (fixed) item.fixed = true;
+            expenses.push(item);
+            firstNew.push(item);
+        }
+
+        saveExpenses();
+        resetForm();
+        // passa a mostrar o mês do lançamento que acabou de entrar
+        if ($('filterMonth').value !== 'Todos') {
+            const key = monthKey(firstNew[0]);
+            if (key) { buildMonthOptions(key); }
+        }
+        renderAll();
+        $('expenseName').focus();
+    }
+
+    /* ---------- Ações na lista ---------- */
+
+    function togglePaid(id) {
+        const e = expenses.find(x => x.id === id);
+        if (!e) return;
+        e.paid = !e.paid;
+        saveExpenses();
+        renderAll();
+    }
+
+    function removeExpense(id) {
+        const e = expenses.find(x => x.id === id);
+        if (!e) return;
+        let ids = [id];
+        if (e.groupId) {
+            const rest = expenses.filter(x => x.groupId === e.groupId && x.id !== id && !x.paid);
+            if (rest.length && confirm(`🗑 Excluir também as outras ${rest.length} parcela(s)/meses ainda não pagos deste lançamento?\n\nOK = todas · Cancelar = só esta`)) {
+                ids = ids.concat(rest.map(x => x.id));
+            } else if (!confirm('🗑 Excluir só este lançamento?')) return;
+        } else if (!confirm('🗑 Deseja realmente excluir este lançamento?')) return;
+        expenses = expenses.filter(x => !ids.includes(x.id));
+        ids.forEach(i => deletedIds.add(i));
+        if (ids.includes(editingId)) resetForm();
+        saveExpenses();
+        renderAll();
+    }
+
+    /* ---------- Filtros e telas ---------- */
+
+    function buildMonthOptions(force) {
+        const sel = $('filterMonth');
+        const current = force || sel.value || todayIso().slice(0, 7);
+        const keys = new Set(expenses.map(monthKey).filter(Boolean));
+        keys.add(todayIso().slice(0, 7));
+        if (current !== 'Todos') keys.add(current);
+        const sorted = [...keys].sort().reverse();
+        sel.innerHTML = '<option value="Todos">Todos os meses</option>' +
+            sorted.map(k => `<option value="${k}">${monthLabel(k)}</option>`).join('');
+        sel.value = current;
+    }
+
+    function buildTypeFilter() {
+        const sel = $('filterType');
+        const current = sel.value || 'Todos';
+        const types = new Set([...EXPENSE_TYPES.map(t => t[0]), ...INCOME_TYPES.map(t => t[0])]);
+        expenses.forEach(e => e.type && types.add(e.type));
+        sel.innerHTML = '<option value="Todos">Todos</option>' +
+            '<option value="__despesas">Só despesas</option><option value="__receitas">Só receitas</option>' +
+            [...types].map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+        sel.value = [...sel.options].some(o => o.value === current) ? current : 'Todos';
+    }
+
+    function filtered() {
+        const month = $('filterMonth').value;
+        const type = $('filterType').value;
+        const q = $('search').value.trim().toLowerCase();
+        return expenses.filter(e =>
+            (month === 'Todos' || monthKey(e) === month) &&
+            (type === 'Todos' || (type === '__despesas' ? kindOf(e) === 'despesa' : type === '__receitas' ? kindOf(e) === 'receita' : e.type === type)) &&
+            (!q || String(e.name).toLowerCase().includes(q))
+        );
+    }
+
+    function renderAll() {
+        buildMonthOptions();
+        buildTypeFilter();
+        const list = filtered();
+        renderSummary(list);
+        renderChart(list);
+        renderList(list);
+    }
+
+    function renderSummary(list) {
+        const sum = arr => arr.reduce((s, e) => s + (Number(e.value) || 0), 0);
+        const desp = list.filter(e => kindOf(e) === 'despesa');
+        const rec = list.filter(e => kindOf(e) === 'receita');
+        const income = sum(rec), expense = sum(desp);
+        $('kpiIncome').textContent = formatCurrency(income);
+        $('kpiExpense').textContent = formatCurrency(expense);
+        $('kpiPaid').textContent = formatCurrency(sum(desp.filter(e => e.paid)));
+        $('kpiOpen').textContent = formatCurrency(sum(desp.filter(e => !e.paid)));
+        $('kpiBalance').textContent = formatCurrency(income - expense);
+    }
+
+    function renderChart(list) {
+        const totals = {};
+        list.filter(e => kindOf(e) === 'despesa').forEach(e => { totals[e.type] = (totals[e.type] || 0) + (Number(e.value) || 0); });
+        const rows = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+        const chart = $('chart');
+        if (!rows.length) { chart.innerHTML = '<p class="chart-empty">Nenhuma despesa neste filtro.</p>'; return; }
+        const max = rows[0][1];
+        const total = rows.reduce((s, r) => s + r[1], 0);
+        chart.innerHTML = rows.map(([t, v]) => {
+            const pct = total ? Math.round(v / total * 100) : 0;
+            return `<div class="bar-row" title="${escapeHtml(t)}: ${formatCurrency(v)} (${pct}% das despesas)">
+                <span class="name">${escapeHtml(t)}</span>
+                <div class="bar-track"><div class="bar" style="width:${Math.max(v / max * 100, 1)}%"></div></div>
+                <span class="amount">${formatCurrency(v)}<span class="pct">${pct}%</span></span>
+            </div>`;
+        }).join('');
+    }
+
+    function renderList(list) {
+        const ul = $('expenseList');
+        if (!list.length) {
+            ul.innerHTML = `<li class="empty-state"><span class="emoji">📭</span>Nenhum lançamento neste filtro.</li>`;
+            return;
+        }
+        // ordena pelo vencimento (sem vencimento vai para o fim), depois pelo mais novo
+        const sorted = [...list].sort((a, b) =>
+            (a.dueDate || '9999').localeCompare(b.dueDate || '9999') || b.id - a.id);
+        ul.innerHTML = sorted.map(e => {
+            const k = kindOf(e);
+            const overdue = k === 'despesa' && !e.paid && e.dueDate && e.dueDate < todayIso();
+            const typeClass = k === 'receita' ? 'type-receita' : getTypeClass(e.type);
+            const extra = [
+                e.installment ? `🧾 Parcela ${escapeHtml(e.installment)}` : '',
+                e.fixed ? '🔁 Fixa' : ''
+            ].filter(Boolean).join(' · ');
+            return `<li class="expense-item ${k} ${e.paid ? 'paid' : ''}">
+                <div class="expense-info">
+                    <span class="expense-name">${escapeHtml(e.name)}</span>
+                    <div class="expense-meta">
+                        <span class="expense-type ${typeClass}">${escapeHtml(e.type || '')}</span>
+                        ${e.paid ? `<span class="badge-paid">✅ ${k === 'receita' ? 'Recebido' : 'Pago'}</span>` : ''}
+                        ${extra ? `<span class="badge-info">${extra}</span>` : ''}
+                        ${e.dueDate ? `<span class="expense-due ${overdue ? 'vencida' : ''}">⏰ ${k === 'receita' ? 'Recebe' : 'Vence'} ${formatDate(e.dueDate)}</span>` : ''}
+                        ${e.date ? `<span class="expense-date">📅 Cadastro ${escapeHtml(e.date)}</span>` : ''}
+                    </div>
+                </div>
+                <div class="expense-right">
+                    <span class="expense-value">${k === 'receita' ? '+' : '−'} ${formatCurrency(Number(e.value) || 0)}</span>
+                    <button class="btn-icon btn-pay ${e.paid ? 'on' : ''}" onclick="togglePaid(${e.id})" title="${e.paid ? 'Desmarcar' : 'Marcar como ' + (k === 'receita' ? 'recebido' : 'pago')}">✓</button>
+                    <button class="btn-icon" onclick="startEdit(${e.id})" title="Editar">✏</button>
+                    <button class="btn-icon btn-delete" onclick="removeExpense(${e.id})" title="Excluir">🗑</button>
+                </div>
+            </li>`;
+        }).join('');
+    }
+
+    function formatCurrency(value) {
+        return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function getTypeClass(type) {
+        const map = {
+            'Alimentação': 'type-alimentacao', 'Transporte': 'type-transporte', 'Moradia': 'type-moradia',
+            'Saúde': 'type-saude', 'Lazer': 'type-lazer', 'Educação': 'type-educacao',
+            'Cartão': 'type-cartao', 'Outros': 'type-outros'
+        };
+        return map[type] || 'type-outros';
+    }
+
+    // Vencimento é guardado como AAAA-MM-DD (formato do campo de data)
+    function formatDate(iso) {
+        const [y, m, d] = String(iso).split('-');
+        return d && m && y ? `${d}/${m}/${y}` : escapeHtml(String(iso));
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML.replace(/"/g, '&quot;');
+    }
+
+    /* ---------- JSON ---------- */
+
+    // Junta uma lista de lançamentos (do JSON) com os que já estão no app, sem duplicar
     function mergeExpenses(data) {
         const valid = data.filter(x => x && typeof x.name === 'string' && typeof x.value === 'number');
         const ids = new Set(expenses.map(x => x.id));
@@ -524,12 +603,17 @@
         valid.forEach((x, i) => {
             const item = {
                 id: typeof x.id === 'number' ? x.id : Date.now() + i,
+                kind: x.kind === 'receita' ? 'receita' : 'despesa',
                 name: x.name,
                 type: typeof x.type === 'string' ? x.type : 'Outros',
                 value: x.value,
                 date: typeof x.date === 'string' ? x.date : '',
-                dueDate: typeof x.dueDate === 'string' ? x.dueDate : ''
+                dueDate: typeof x.dueDate === 'string' ? x.dueDate : '',
+                paid: !!x.paid
             };
+            if (x.groupId) item.groupId = x.groupId;
+            if (typeof x.installment === 'string') item.installment = x.installment;
+            if (x.fixed) item.fixed = true;
             if (!ids.has(item.id) && !deletedIds.has(item.id)) {
                 expenses.push(item);
                 ids.add(item.id);
@@ -549,143 +633,12 @@
             const { added } = mergeExpenses(data);
             if (added > 0) {
                 saveExpenses();
-                renderExpenses();
+                renderAll();
             }
-            document.getElementById('syncStatus').textContent =
-                `☁ despesas.json carregado${added > 0 ? `: ${added} despesa(s) nova(s)` : ', nada novo'}`;
+            $('syncStatus').textContent = `☁ despesas.json carregado${added > 0 ? `: ${added} lançamento(s) novo(s)` : ', nada novo'}`;
         } catch (e) {
             // Aberto direto do celular/PC (sem servidor) ou sem o arquivo: segue só com os dados do navegador
         }
-    }
-
-    function addExpense() {
-        const nameInput = document.getElementById('expenseName');
-        const typeInput = document.getElementById('expenseType');
-        const valueInput = document.getElementById('expenseValue');
-        const dueInput = document.getElementById('expenseDue');
-
-        const name = nameInput.value.trim();
-        const type = typeInput.value;
-        const value = parseFloat(valueInput.value.replace(',', '.'));
-
-        if (!name) {
-            alert('⚠ Por favor, informe a descrição da despesa.');
-            nameInput.focus();
-            return;
-        }
-
-        if (isNaN(value) || value <= 0) {
-            alert('⚠ Por favor, informe um valor válido maior que zero.');
-            valueInput.focus();
-            return;
-        }
-
-        const expense = {
-            id: Date.now(),
-            name: name,
-            type: type,
-            value: value,
-            date: new Date().toLocaleDateString('pt-BR'),
-            dueDate: dueInput.value || ''
-        };
-
-        expenses.push(expense);
-        saveExpenses();
-        renderExpenses();
-
-        nameInput.value = '';
-        valueInput.value = '';
-        dueInput.value = '';
-        nameInput.focus();
-    }
-
-    function removeExpense(id) {
-        if (confirm('🗑 Deseja realmente excluir esta despesa?')) {
-            expenses = expenses.filter(exp => exp.id !== id);
-            deletedIds.add(id);
-            saveExpenses();
-            renderExpenses();
-        }
-    }
-
-    function formatCurrency(value) {
-        return value.toLocaleString('pt-BR', {
-            style: 'currency',
-            currency: 'BRL'
-        });
-    }
-
-    function getTypeClass(type) {
-        const map = {
-            'Alimentação': 'type-alimentacao',
-            'Transporte': 'type-transporte',
-            'Moradia': 'type-moradia',
-            'Saúde': 'type-saude',
-            'Lazer': 'type-lazer',
-            'Educação': 'type-educacao',
-            'Cartão': 'type-cartao',
-            'Outros': 'type-outros'
-        };
-        return map[type] || 'type-outros';
-    }
-
-    function renderExpenses() {
-        const list = document.getElementById('expenseList');
-        const totalBox = document.getElementById('totalBox');
-        const filter = document.getElementById('filterType').value;
-
-        const filtered = filter === 'Todos'
-            ? expenses
-            : expenses.filter(exp => exp.type === filter);
-
-        const total = filtered.reduce((sum, exp) => sum + exp.value, 0);
-        totalBox.textContent = `Total: ${formatCurrency(total)}`;
-
-        list.innerHTML = '';
-
-        if (filtered.length === 0) {
-            list.innerHTML = `
-                <li class="empty-state">
-                    <span class="emoji">📭</span>
-                    ${filter === 'Todos' ? 'Nenhuma despesa cadastrada ainda.' : `Nenhuma despesa do tipo "${filter}".`}
-                </li>
-            `;
-            return;
-        }
-
-        const sorted = [...filtered].sort((a, b) => b.id - a.id);
-
-        sorted.forEach(exp => {
-            const li = document.createElement('li');
-            li.className = 'expense-item';
-            li.innerHTML = `
-                <div class="expense-info">
-                    <span class="expense-name">${escapeHtml(exp.name)}</span>
-                    <div class="expense-meta">
-                        <span class="expense-type ${getTypeClass(exp.type)}">${escapeHtml(exp.type)}</span>
-                        ${exp.dueDate ? `<span class="expense-due ${isOverdue(exp.dueDate) ? 'vencida' : ''}">⏰ Vence ${formatDate(exp.dueDate)}</span>` : ''}
-                        ${exp.date ? `<span class="expense-date">📅 Cadastro ${escapeHtml(exp.date)}</span>` : ''}
-                    </div>
-                </div>
-                <div class="expense-right">
-                    <span class="expense-value">${formatCurrency(exp.value)}</span>
-                    <button class="btn-delete" onclick="removeExpense(${exp.id})" title="Excluir">🗑</button>
-                </div>
-            `;
-            list.appendChild(li);
-        });
-    }
-
-    // Vencimento é guardado como AAAA-MM-DD (formato do campo de data)
-    function formatDate(iso) {
-        const [y, m, d] = String(iso).split('-');
-        return d && m && y ? `${d}/${m}/${y}` : escapeHtml(String(iso));
-    }
-
-    function isOverdue(iso) {
-        const today = new Date();
-        const hoje = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-        return iso < hoje;
     }
 
     function exportJson() {
@@ -706,41 +659,36 @@
         const reader = new FileReader();
         reader.onload = () => {
             let data;
-            try {
-                data = JSON.parse(reader.result);
-            } catch (e) {
-                alert('⚠ O arquivo não é um JSON válido.');
-                return;
-            }
-            if (!Array.isArray(data)) {
-                alert('⚠ O arquivo precisa ter uma lista de despesas.');
-                return;
-            }
-            deletedIds.clear(); // importar de propósito traz de volta até as excluídas
+            try { data = JSON.parse(reader.result); } catch (e) { alert('⚠ O arquivo não é um JSON válido.'); return; }
+            if (!Array.isArray(data)) { alert('⚠ O arquivo precisa ter uma lista de lançamentos.'); return; }
+            deletedIds.clear(); // importar de propósito traz de volta até os excluídos
             const { added, skipped } = mergeExpenses(data);
             saveExpenses();
-            renderExpenses();
-            alert(`✅ ${added} despesa(s) importada(s). ${skipped} já existia(m) e foi(ram) ignorada(s).`);
+            renderAll();
+            alert(`✅ ${added} lançamento(s) importado(s). ${skipped} já existia(m) e foi(ram) ignorado(s).`);
         };
         reader.readAsText(file);
     }
 
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
+    /* ---------- Início ---------- */
 
     document.addEventListener('DOMContentLoaded', () => {
         loadExpenses();
+        setKind('despesa');
+        renderAll();
         loadFromRepo();
 
-        document.getElementById('expenseValue').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') addExpense();
+        $('expenseValue').addEventListener('input', updateHint);
+        $('installments').addEventListener('input', () => {
+            if ((parseInt($('installments').value) || 1) > 1) $('fixed').checked = false;
+            updateHint();
         });
-        document.getElementById('expenseName').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') document.getElementById('expenseType').focus();
+        $('fixed').addEventListener('change', () => {
+            if ($('fixed').checked) $('installments').value = 1;
+            updateHint();
         });
+        $('expenseValue').addEventListener('keypress', e => { if (e.key === 'Enter') submitForm(); });
+        $('expenseName').addEventListener('keypress', e => { if (e.key === 'Enter') $('expenseType').focus(); });
     });
 </script>
 
