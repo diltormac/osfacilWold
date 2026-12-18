@@ -56,6 +56,15 @@
             font-size: 0.95rem;
         }
 
+        .sync-status {
+            text-align: center;
+            color: #2e7d32;
+            font-size: 0.85rem;
+            margin: -15px 0 15px;
+        }
+
+        .sync-status:empty { display: none; }
+
         .form-section {
             background: #f8f9fa;
             border-radius: 12px;
@@ -421,6 +430,7 @@
 <div class="app-container">
     <h1>💰 Controle Financeiro</h1>
     <p class="subtitle">Gerencie suas despesas de forma simples e rápida</p>
+    <p class="sync-status" id="syncStatus"></p>
 
     <!-- Formulário de Adição -->
     <div class="form-section">
@@ -486,6 +496,8 @@
 
 <script>
     let expenses = [];
+    // ids excluídos aqui, para o despesas.json do repositório não trazê-los de volta
+    let deletedIds = new Set(JSON.parse(localStorage.getItem('expensesDeleted') || '[]'));
 
     function loadExpenses() {
         const stored = localStorage.getItem('expenses');
@@ -501,6 +513,49 @@
 
     function saveExpenses() {
         localStorage.setItem('expenses', JSON.stringify(expenses));
+        localStorage.setItem('expensesDeleted', JSON.stringify([...deletedIds]));
+    }
+
+    // Junta uma lista de despesas (do JSON) com as que já estão no app, sem duplicar
+    function mergeExpenses(data) {
+        const valid = data.filter(x => x && typeof x.name === 'string' && typeof x.value === 'number');
+        const ids = new Set(expenses.map(x => x.id));
+        let added = 0;
+        valid.forEach((x, i) => {
+            const item = {
+                id: typeof x.id === 'number' ? x.id : Date.now() + i,
+                name: x.name,
+                type: typeof x.type === 'string' ? x.type : 'Outros',
+                value: x.value,
+                date: typeof x.date === 'string' ? x.date : '',
+                dueDate: typeof x.dueDate === 'string' ? x.dueDate : ''
+            };
+            if (!ids.has(item.id) && !deletedIds.has(item.id)) {
+                expenses.push(item);
+                ids.add(item.id);
+                added++;
+            }
+        });
+        return { added, skipped: valid.length - added };
+    }
+
+    // Abre o despesas.json que está na mesma pasta do app (ex.: no GitHub Pages)
+    async function loadFromRepo() {
+        try {
+            const resp = await fetch('despesas.json', { cache: 'no-store' });
+            if (!resp.ok) return;
+            const data = await resp.json();
+            if (!Array.isArray(data)) return;
+            const { added } = mergeExpenses(data);
+            if (added > 0) {
+                saveExpenses();
+                renderExpenses();
+            }
+            document.getElementById('syncStatus').textContent =
+                `☁ despesas.json carregado${added > 0 ? `: ${added} despesa(s) nova(s)` : ', nada novo'}`;
+        } catch (e) {
+            // Aberto direto do celular/PC (sem servidor) ou sem o arquivo: segue só com os dados do navegador
+        }
     }
 
     function addExpense() {
@@ -547,6 +602,7 @@
     function removeExpense(id) {
         if (confirm('🗑 Deseja realmente excluir esta despesa?')) {
             expenses = expenses.filter(exp => exp.id !== id);
+            deletedIds.add(id);
             saveExpenses();
             renderExpenses();
         }
@@ -660,27 +716,11 @@
                 alert('⚠ O arquivo precisa ter uma lista de despesas.');
                 return;
             }
-            const valid = data.filter(x => x && typeof x.name === 'string' && typeof x.value === 'number');
-            const ids = new Set(expenses.map(x => x.id));
-            let added = 0;
-            valid.forEach((x, i) => {
-                const item = {
-                    id: typeof x.id === 'number' ? x.id : Date.now() + i,
-                    name: x.name,
-                    type: typeof x.type === 'string' ? x.type : 'Outros',
-                    value: x.value,
-                    date: typeof x.date === 'string' ? x.date : '',
-                    dueDate: typeof x.dueDate === 'string' ? x.dueDate : ''
-                };
-                if (!ids.has(item.id)) {
-                    expenses.push(item);
-                    ids.add(item.id);
-                    added++;
-                }
-            });
+            deletedIds.clear(); // importar de propósito traz de volta até as excluídas
+            const { added, skipped } = mergeExpenses(data);
             saveExpenses();
             renderExpenses();
-            alert(`✅ ${added} despesa(s) importada(s). ${valid.length - added} já existia(m) e foi(ram) ignorada(s).`);
+            alert(`✅ ${added} despesa(s) importada(s). ${skipped} já existia(m) e foi(ram) ignorada(s).`);
         };
         reader.readAsText(file);
     }
@@ -693,6 +733,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         loadExpenses();
+        loadFromRepo();
 
         document.getElementById('expenseValue').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') addExpense();
